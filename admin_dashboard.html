@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pacific Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* BRAND COLORS */
+        .bg-britam { background: linear-gradient(135deg, #0033A0, #00227a); color: white; }
+        .bg-jubilee { background: linear-gradient(135deg, #B72025, #8a1216); color: white; }
+        .bg-apa { background: linear-gradient(135deg, #005696, #003d6b); color: white; }
+        .bg-aar { background: linear-gradient(135deg, #000000, #222222); border-bottom: 6px solid #FDB913; color: white; }
+        .bg-sanlam { background: linear-gradient(135deg, #0076C0, #005a94); color: white; }
+        .bg-cic { background: linear-gradient(135deg, #F37021, #d65a0e); color: white; }
+        .bg-uap { background: linear-gradient(135deg, #009639, #006e2a); color: white; }
+        .bg-geminia { background: linear-gradient(135deg, #6C1D45, #4a122e); color: white; }
+        .bg-heritage { background: linear-gradient(135deg, #1A3C34, #0f2621); color: white; }
+        .bg-icealion { background: linear-gradient(135deg, #E30613, #b3000b); color: white; }
+
+        /* BOX ANIMATIONS */
+        .brand-box {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem; /* Larger Text */
+            font-weight: 800;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer; /* FINGER POINTER */
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            padding: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Hover Effect: Pop up */
+        .brand-box:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        /* Active Effect: Click */
+        .brand-box:active {
+            transform: scale(0.98);
+        }
+
+        /* Shine Effect overlay */
+        .brand-box::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        .brand-box:hover::after {
+            left: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-purple-900 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="font-bold text-2xl tracking-wide">Pacific Admin</h1>
+            <div class="flex items-center gap-6">
+                <span id="welcomeMsg" class="font-medium text-purple-200">Hello, Admin</span>
+                <button onclick="logout()" class="bg-purple-700 hover:bg-purple-600 px-4 py-2 rounded-lg text-sm font-bold transition shadow-md border border-purple-500">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-8 max-w-7xl">
+        
+        <div class="mb-10 text-center">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2">Product Configuration</h2>
+            <p class="text-gray-500 text-lg">Select an insurance partner to configure rates.</p>
+        </div>
+        
+        <!-- THE COLORFUL GRID -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
+            <div onclick="openEditor('Britam')" class="brand-box bg-britam">Britam</div>
+            <div onclick="openEditor('Jubilee')" class="brand-box bg-jubilee">Jubilee</div>
+            <div onclick="openEditor('APA')" class="brand-box bg-apa">APA Insurance</div>
+            <div onclick="openEditor('AAR')" class="brand-box bg-aar">AAR Insurance</div>
+            <div onclick="openEditor('Sanlam')" class="brand-box bg-sanlam">Sanlam</div>
+            <div onclick="openEditor('CIC')" class="brand-box bg-cic">CIC Group</div>
+            <div onclick="openEditor('UAP')" class="brand-box bg-uap">UAP Old Mutual</div>
+            <div onclick="openEditor('Geminia')" class="brand-box bg-geminia">Geminia</div>
+            <div onclick="openEditor('Heritage')" class="brand-box bg-heritage">Heritage</div>
+            <div onclick="openEditor('ICEA')" class="brand-box bg-icealion">ICEA Lion</div>
+        </div>
+
+        <!-- EDITOR FORM -->
+        <div id="editor" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 backdrop-blur-sm">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto m-4">
+                
+                <div class="bg-purple-900 p-6 flex justify-between items-center sticky top-0 z-10">
+                    <h3 class="text-2xl font-bold text-white">
+                        Editing: <span id="companyTitle" class="text-yellow-400">Company</span>
+                    </h3>
+                    <button onclick="closeEditor()" class="text-white hover:text-red-200 font-bold text-xl">✕</button>
+                </div>
+
+                <form onsubmit="saveProduct(event)" class="p-8 space-y-8">
+                    
+                    <!-- Section 1 -->
+                    <div class="bg-purple-50 p-6 rounded-xl border border-purple-100">
+                        <h4 class="text-purple-900 font-bold text-lg mb-4 flex items-center gap-2">
+                            <span>💰</span> Financials
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Basic Rate (%)</label>
+                                <input type="number" step="0.01" name="rate_percent" class="w-full border-gray-300 border p-3 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" placeholder="3.5" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">Min Premium (KES)</label>
+                                <input type="number" name="min_premium" class="w-full border-gray-300 border p-3 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" placeholder="20000" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1">PVT Status</label>
+                                <select name="pvt_status" class="w-full border-gray-300 border p-3 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
+                                    <option value="Inclusive">Inclusive</option>
+                                    <option value="Excluded">Excluded</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2 -->
+                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                        <h4 class="text-blue-900 font-bold text-lg mb-4 flex items-center gap-2">
+                            <span>🛡️</span> Policy Limits (PDF Box 2)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase">Windscreen</label>
+                                <input type="text" name="limit_windscreen" class="w-full border p-2 rounded focus:border-blue-500 outline-none" placeholder="50,000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase">Radio/Ent</label>
+                                <input type="text" name="limit_entertainment" class="w-full border p-2 rounded focus:border-blue-500 outline-none" placeholder="50,000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase">Towing</label>
+                                <input type="text" name="limit_towing" class="w-full border p-2 rounded focus:border-blue-500 outline-none" placeholder="50,000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase">Repair Limit</label>
+                                <input type="text" name="limit_repair" class="w-full border p-2 rounded focus:border-blue-500 outline-none" placeholder="50,000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase">Medical</label>
+                                <input type="text" name="limit_medical" class="w-full border p-2 rounded focus:border-blue-500 outline-none" placeholder="50,000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase">TPP Damage</label>
+                                <input type="text" name="limit_tppd" class="w-full border p-2 rounded focus:border-blue-500 outline-none" placeholder="5M">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3 -->
+                    <div class="bg-red-50 p-6 rounded-xl border border-red-100">
+                        <h4 class="text-red-900 font-bold text-lg mb-4 flex items-center gap-2">
+                            <span>⚠️</span> Excess Details (PDF Box 3)
+                        </h4>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Own Damage Excess (Main Text)</label>
+                            <textarea name="excess_own_damage" class="w-full border p-4 rounded-lg h-24 focus:ring-2 focus:ring-red-500 outline-none" placeholder="e.g. 2.5% of Sum Insured, minimum Kshs. 20,000"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="flex justify-end gap-4 border-t pt-6">
+                        <button type="button" onclick="closeEditor()" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300">Cancel</button>
+                        <button type="submit" class="px-8 py-3 bg-purple-900 text-white rounded-lg font-bold hover:bg-purple-800 shadow-lg hover:shadow-xl transition transform hover:-translate-y-1">Save Configuration</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusing existing app.js logic -->
+    <script src="js/app.js"></script>
+    <script>
+        const user = localStorage.getItem('pacificUser');
+        if(!user) window.location.href = 'login.html';
+        document.getElementById('welcomeMsg').innerText = "Hello, " + user;
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        function closeEditor() {
+            document.getElementById('editor').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

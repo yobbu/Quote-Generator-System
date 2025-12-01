@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pacific System - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-purple-900 flex items-center justify-center h-screen">
+    
+    <div class="bg-white p-10 rounded-xl shadow-2xl w-96 animate-fade-in-up">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-purple-900">Pacific</h1>
+            <p class="text-gray-500 text-sm">Insurance Management System</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="mb-4">
+                <label class="block text-gray-600 text-sm font-semibold mb-2">Email Address</label>
+                <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-purple-600" placeholder="admin@pacific.co.ke" required>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-gray-600 text-sm font-semibold mb-2">Password</label>
+                <input type="password" id="password" class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:border-purple-600" placeholder="********" required>
+            </div>
+
+            <button type="submit" class="w-full bg-purple-800 hover:bg-purple-700 text-white font-bold py-3 rounded transition duration-200">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-6 text-center border-t pt-4">
+            <p class="text-sm text-gray-500">Need an account?</p>
+            <a href="register.html" class="text-purple-800 font-bold hover:underline">Register New Staff</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = e.target.querySelector('button');
+
+            btn.innerText = "Authenticating...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    
+                    // SAVE USER INFO
+                    localStorage.setItem('pacificUser', data.username);
+                    localStorage.setItem('pacificRole', data.role);
+                    
+                    // --- TRAFFIC COP LOGIC ---
+                    if(data.role === 'admin') {
+                        // Send Admin to Dashboard
+                        window.location.href = 'admin_dashboard.html';
+                    } else {
+                        // Send Underwriter to Quote Page
+                        window.location.href = 'user_quote.html';
+                    }
+
+                } else {
+                    alert('Invalid Credentials. Please try again.');
+                    btn.innerText = "Sign In";
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Connection Error. Is the backend running?');
+                btn.innerText = "Sign In";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

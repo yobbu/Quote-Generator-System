@@ -1,0 +1,17 @@
+# Python Virtual Environment (Do not upload this!)
+venv/
+env/
+
+# Database (Do not upload local data)
+*.db
+backend/pacific.db
+
+# Compiled Python files
+__pycache__/
+*.pyc
+
+# VS Code settings
+.vscode/
+
+# Generated PDFs
+*.pdf
